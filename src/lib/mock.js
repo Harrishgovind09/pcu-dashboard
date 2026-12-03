@@ -1,7 +1,7 @@
 import { dassLevel } from './constants.js';
 
-const KEY = 'pcu-mock-db-v1';
-const SESSION_KEY = 'pcu-mock-session-v1';
+const KEY = 'pcu-mock-db-v2';
+const SESSION_KEY = 'pcu-mock-session-v2';
 
 function mulberry32(a) {
   return function () {
