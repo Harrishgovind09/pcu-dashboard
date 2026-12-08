@@ -1,7 +1,7 @@
 import { dassLevel } from './constants.js';
 
-const KEY = 'pcu-mock-db-v3';
-const SESSION_KEY = 'pcu-mock-session-v3';
+const KEY = 'pcu-mock-db-v4';
+const SESSION_KEY = 'pcu-mock-session-v4';
 
 function mulberry32(a) {
   return function () {
@@ -69,7 +69,7 @@ function seed() {
     b = batch('tatatertib', 0);
     [[true, [20, 24, 22, 34, 39, 30, 26, 41, 44, 31, 27]]].forEach(([att, arr]) =>
       expand(months(arr, y)).forEach((m) =>
-        t.discipline_sessions.push({ id: id(), session_date: date(y, m), ptj: pick(PTJ, PTJW), gender: pick(G, [114, 198]),
+        t.discipline_sessions.push({ id: id(), respondent: 'pelajar', session_date: date(y, m), ptj: pick(PTJ, PTJW), gender: pick(G, [114, 198]),
           case_type: pick(['Ponteng kelas', 'Salah laku kampus', 'Ketidakjujuran akademik', 'Pelanggaran kod pakaian', 'Penyalahgunaan ICT', 'Lain-lain'], [84, 72, 61, 38, 33, 24]), attended: true, ...person(), letter_received_date: date(y, m), ...common(b) })));
     b = batch('ujian', 0);
     const tests = expand(months([90, 120, 105, 145, 165, 150, 110, 180, 190, 95, 140], y));

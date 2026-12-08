@@ -9,7 +9,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.g
 
 const F = (name, labelKey, type, extra = {}) => ({ name, labelKey, type, ...extra });
 const who = [F('person_name', 'personName', 'text', { max: 200 }), F('person_id', 'personId', 'text', { max: 40 })];
-const whoStudent = [F('person_name', 'personNameStudent', 'text', { max: 200 }), F('person_id', 'personIdStudent', 'text', { max: 40 })];
+const whoStudent = [F('person_name', 'personNameStudent', 'text', { max: 200, staffKey: 'personNameStaff' }), F('person_id', 'personIdStudent', 'text', { max: 40, staffKey: 'personIdStaff' })];
 const whoStaff = [F('person_name', 'personNameStaff', 'text', { max: 200 }), F('person_id', 'personIdStaff', 'text', { max: 40 })];
 const officer = F('officer', 'officerUthm', 'text', { max: 200, list: 'pegawai', hint: 'officerHint' });
 const letter = F('letter_received_date', 'letterDate', 'date', { optional: true });
@@ -17,7 +17,7 @@ const common = [F('ptj', 'ptj', 'lookup', { kind: 'ptj' }), F('gender', 'gender'
 
 const FORMS = {
   kaunseling: { table: 'counselling_sessions', init: { attended: true }, fields: [F('session_date', 'date', 'date'), ...common, F('source', 'source', 'list', { values: SOURCES }), F('case_type', 'caseType', 'lookup', { kind: 'kes_kaunseling' }), F('attended', 'attendedQ', 'bool')] },
-  tatatertib: { table: 'discipline_sessions', init: {}, fields: [F('session_date', 'date', 'date'), letter, ...whoStudent, ...common, F('case_type', 'caseType', 'lookup', { kind: 'kes_tatatertib' }), officer] },
+  tatatertib: { table: 'discipline_sessions', init: { respondent: 'pelajar' }, fields: [F('session_date', 'date', 'date'), letter, F('respondent', 'respondent', 'list', { values: RESPONDENTS }), ...whoStudent, ...common, F('case_type', 'caseType', 'lookup', { kind: 'kes_tatatertib' }), officer] },
   ujian: { table: 'psych_tests', init: {}, fields: [F('test_date', 'date', 'date'), ...who, ...common, F('source', 'source', 'list', { values: SOURCES }), F('test_name', 'testName', 'lookup', { kind: 'ujian' }), F('person_code', 'personCode', 'text', { optional: true, hint: 'personCodeHint' })] },
   dass: { table: 'dass_results', init: {}, fields: [F('test_date', 'date', 'date'), F('respondent', 'respondent', 'list', { values: RESPONDENTS }), ...who, ...common, F('campus', 'campus', 'lookup', { kind: 'kampus' }), officer, F('depression', 'score_depression', 'score', { scale: 'depression' }), F('anxiety', 'score_anxiety', 'score', { scale: 'anxiety' }), F('stress', 'score_stress', 'score', { scale: 'stress' })] },
   intervensi: { table: 'interventions', init: {}, fixed: { respondent: 'staf' }, fields: [F('intervention_date', 'date', 'date'), letter, ...whoStaff, ...common, F('campus', 'campus', 'lookup', { kind: 'kampus' }), F('intervention_type', 'intervType', 'lookup', { kind: 'intervensi' }), officer] },
@@ -203,7 +203,7 @@ export default function Entry({ lookups }) {
       {editId ? <div className="notice" role="status">{t('editing')} <span className="mono">#{String(editId).slice(0, 8)}</span></div> : null}
       <form className="card form" onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate>
         <div className="form-grid">
-          {form.fields.map((f) => <FieldInput key={mod + f.name} f={f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)} lookups={lookups} />)}
+          {form.fields.map((f) => <FieldInput key={mod + f.name} f={f.staffKey && values.respondent === 'staf' ? { ...f, labelKey: f.staffKey } : f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)} lookups={lookups} />)}
         </div>
 
         {mod === 'program' ? (

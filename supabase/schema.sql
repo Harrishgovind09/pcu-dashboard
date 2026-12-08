@@ -242,3 +242,5 @@ alter table public.psych_tests
   add column person_id text check (char_length(person_id) <= 40);
 
 update public.interventions set respondent = 'staf' where respondent <> 'staf';
+
+alter table public.discipline_sessions add column respondent text not null default 'pelajar' check (respondent in ('pelajar','staf'));

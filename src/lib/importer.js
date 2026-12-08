@@ -23,6 +23,7 @@ export const SPEC = {
     cols: [
       C('session_date', 'tarikh', ['date', 'tarikh sesi', 'session date'], 'date'),
       C('letter_received_date', 'tarikh_surat_diterima', ['tarikh surat', 'letter received date', 'letter date'], 'date', { optional: true }),
+      C('respondent', 'kategori', ['respondent', 'responden'], 'respondent', { optional: true, def: 'pelajar' }),
       C('person_name', 'nama', ['name', 'nama pelajar', 'nama staf', 'nama pelajar/staf'], 'name'),
       C('person_id', 'no_matrik_staf', ['no matrik', 'no. matrik', 'no matrik/staf', 'matric no', 'matric number', 'staff no', 'no staf', 'id'], 'text40'),
       C('ptj', 'ptj', [], 'lookup', { kind: 'ptj' }),
@@ -30,7 +31,7 @@ export const SPEC = {
       C('case_type', 'kes', ['case', 'case type', 'jenis kes'], 'lookup', { kind: 'kes_tatatertib' }),
       C('officer', 'pegawai_bertanggungjawab', ['pegawai', 'pegawai yang bertanggungjawab', 'officer', 'officer in charge'], 'name'),
     ],
-    example: ['2026-03-15', '2026-03-10', 'Nama Contoh', 'AI230001', 'Fakulti Kejuruteraan Elektrik dan Elektronik', 'Lelaki', 'Ponteng kelas', 'Pegawai A']
+    example: ['2026-03-15', '2026-03-10', 'pelajar', 'Nama Contoh', 'AI230001', 'Fakulti Kejuruteraan Elektrik dan Elektronik', 'Lelaki', 'Ponteng kelas', 'Pegawai A']
   },
   ujian: {
     table: 'psych_tests',
