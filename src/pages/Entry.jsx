@@ -9,16 +9,18 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.g
 
 const F = (name, labelKey, type, extra = {}) => ({ name, labelKey, type, ...extra });
 const who = [F('person_name', 'personName', 'text', { max: 200 }), F('person_id', 'personId', 'text', { max: 40 })];
-const officer = F('officer', 'officer', 'text', { max: 200 });
+const whoStudent = [F('person_name', 'personNameStudent', 'text', { max: 200 }), F('person_id', 'personIdStudent', 'text', { max: 40 })];
+const whoStaff = [F('person_name', 'personNameStaff', 'text', { max: 200 }), F('person_id', 'personIdStaff', 'text', { max: 40 })];
+const officer = F('officer', 'officerUthm', 'text', { max: 200, list: 'pegawai', hint: 'officerHint' });
 const letter = F('letter_received_date', 'letterDate', 'date', { optional: true });
 const common = [F('ptj', 'ptj', 'lookup', { kind: 'ptj' }), F('gender', 'gender', 'list', { values: GENDERS })];
 
 const FORMS = {
   kaunseling: { table: 'counselling_sessions', init: { attended: true }, fields: [F('session_date', 'date', 'date'), ...common, F('source', 'source', 'list', { values: SOURCES }), F('case_type', 'caseType', 'lookup', { kind: 'kes_kaunseling' }), F('attended', 'attendedQ', 'bool')] },
-  tatatertib: { table: 'discipline_sessions', init: {}, fields: [F('session_date', 'date', 'date'), letter, ...who, ...common, F('case_type', 'caseType', 'lookup', { kind: 'kes_tatatertib' }), officer] },
-  ujian: { table: 'psych_tests', init: {}, fields: [F('test_date', 'date', 'date'), ...common, F('source', 'source', 'list', { values: SOURCES }), F('test_name', 'testName', 'lookup', { kind: 'ujian' }), F('person_code', 'personCode', 'text', { optional: true, hint: 'personCodeHint' })] },
+  tatatertib: { table: 'discipline_sessions', init: {}, fields: [F('session_date', 'date', 'date'), letter, ...whoStudent, ...common, F('case_type', 'caseType', 'lookup', { kind: 'kes_tatatertib' }), officer] },
+  ujian: { table: 'psych_tests', init: {}, fields: [F('test_date', 'date', 'date'), ...who, ...common, F('source', 'source', 'list', { values: SOURCES }), F('test_name', 'testName', 'lookup', { kind: 'ujian' }), F('person_code', 'personCode', 'text', { optional: true, hint: 'personCodeHint' })] },
   dass: { table: 'dass_results', init: {}, fields: [F('test_date', 'date', 'date'), F('respondent', 'respondent', 'list', { values: RESPONDENTS }), ...who, ...common, F('campus', 'campus', 'lookup', { kind: 'kampus' }), officer, F('depression', 'score_depression', 'score', { scale: 'depression' }), F('anxiety', 'score_anxiety', 'score', { scale: 'anxiety' }), F('stress', 'score_stress', 'score', { scale: 'stress' })] },
-  intervensi: { table: 'interventions', init: {}, fields: [F('intervention_date', 'date', 'date'), letter, F('respondent', 'respondent', 'list', { values: RESPONDENTS }), ...who, ...common, F('campus', 'campus', 'lookup', { kind: 'kampus' }), F('intervention_type', 'intervType', 'lookup', { kind: 'intervensi' }), officer] },
+  intervensi: { table: 'interventions', init: {}, fixed: { respondent: 'staf' }, fields: [F('intervention_date', 'date', 'date'), letter, ...whoStaff, ...common, F('campus', 'campus', 'lookup', { kind: 'kampus' }), F('intervention_type', 'intervType', 'lookup', { kind: 'intervensi' }), officer] },
   program: { table: 'programs', init: {}, fields: [F('name', 'programName', 'text'), F('jabatan', 'department', 'lookup', { kind: 'jabatan' }), F('held_on', 'heldOn', 'date'), F('budget', 'budget', 'money', { optional: true })] }
 };
 
@@ -48,7 +50,12 @@ function FieldInput({ f, value, error, onChange, lookups }) {
   } else if (f.type === 'score' || f.type === 'money') {
     control = <input id={id} type="number" inputMode="numeric" min="0" max={f.type === 'score' ? 42 : undefined} step={f.type === 'score' ? 1 : '0.01'} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} />;
   } else {
-    control = <input id={id} type="text" maxLength={f.max || 80} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} />;
+    control = (
+      <>
+        <input id={id} type="text" maxLength={f.max || 80} list={f.list ? 'dl-' + f.list : undefined} value={value ?? ''} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} />
+        {f.list ? <datalist id={'dl-' + f.list}>{(lookups[f.list] || []).map((l) => <option key={l.value} value={l.value} />)}</datalist> : null}
+      </>
+    );
   }
   const lvl = f.type === 'score' && value !== '' && value != null && Number(value) >= 0 && Number(value) <= 42 ? dassLevel(f.scale, Number(value)) : null;
   return (
@@ -75,9 +82,10 @@ export default function Entry({ lookups }) {
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState([]);
   const [confirmId, setConfirmId] = useState(null);
+  const [editId, setEditId] = useState(null);
 
   const refresh = useCallback(() => loadRecent(mod).then(setRecent).catch(() => setRecent([])), [mod]);
-  useEffect(() => { setValues(fresh()); setLines([emptyLine()]); setErrors({}); setLineErrors([]); setMsg(null); setConfirmId(null); refresh(); }, [mod]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setValues(fresh()); setLines([emptyLine()]); setErrors({}); setLineErrors([]); setMsg(null); setConfirmId(null); setEditId(null); refresh(); }, [mod]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (name, v) => { setValues((s) => ({ ...s, [name]: v })); setErrors((e) => ({ ...e, [name]: undefined })); };
 
@@ -107,7 +115,7 @@ export default function Entry({ lookups }) {
   };
 
   const payload = () => {
-    const p = {};
+    const p = { ...(form.fixed || {}) };
     form.fields.forEach((f) => {
       const v = values[f.name];
       if (f.type === 'bool') p[f.name] = v !== false;
@@ -123,18 +131,33 @@ export default function Entry({ lookups }) {
     if (!validate()) return;
     setBusy(true);
     try {
-      if (mod === 'program') {
+      const lineRows = (pid) => lines.map((l) => ({ program_id: pid, ptj: l.ptj, gender: l.gender, category: l.category, participants: Number(l.participants) }));
+      if (mod === 'program' && editId) {
+        const { data, error } = await supabase.from('programs').update(payload()).eq('id', editId).select('id');
+        if (error) throw new Error(error.message);
+        if (!data || data.length === 0) throw new Error(t('notAllowedEdit'));
+        const { error: e1 } = await supabase.from('program_participation').delete().eq('program_id', editId);
+        if (e1) throw new Error(e1.message);
+        const { error: e2 } = await supabase.from('program_participation').insert(lineRows(editId));
+        if (e2) throw new Error(e2.message);
+      } else if (mod === 'program') {
         const { data, error } = await supabase.from('programs').insert(payload()).select('id').single();
         if (error) throw new Error(error.message);
         const pid = Array.isArray(data) ? data[0].id : data.id;
-        const { error: e2 } = await supabase.from('program_participation').insert(lines.map((l) => ({ program_id: pid, ptj: l.ptj, gender: l.gender, category: l.category, participants: Number(l.participants) })));
+        const { error: e2 } = await supabase.from('program_participation').insert(lineRows(pid));
         if (e2) { await supabase.from('programs').delete().eq('id', pid); throw new Error(e2.message); }
+      } else if (editId) {
+        const { data, error } = await supabase.from(form.table).update(payload()).eq('id', editId).select('id');
+        if (error) throw new Error(error.message);
+        if (!data || data.length === 0) throw new Error(t('notAllowedEdit'));
       } else {
         const { error } = await supabase.from(form.table).insert(payload());
         if (error) throw new Error(error.message);
       }
-      setMsg({ ok: true, text: t('saved') });
-      if (!keep) { setValues(fresh()); setLines([emptyLine()]); }
+      const wasEdit = !!editId;
+      setMsg({ ok: true, text: t(wasEdit ? 'updated' : 'saved') });
+      if (wasEdit) { setEditId(null); setValues(fresh()); setLines([emptyLine()]); }
+      else if (!keep) { setValues(fresh()); setLines([emptyLine()]); }
       else if (mod !== 'program') setValues((s) => ({ ...s, ...(form.fields.some((f) => f.type === 'score') ? { depression: '', anxiety: '', stress: '' } : {}) }));
       refresh();
     } catch (ex) {
@@ -142,6 +165,21 @@ export default function Entry({ lookups }) {
     }
     setBusy(false);
   };
+
+  const startEdit = async (r) => {
+    setMsg(null); setErrors({}); setLineErrors([]);
+    const v = {};
+    form.fields.forEach((f) => { v[f.name] = r[f.name] === null || r[f.name] === undefined ? (f.type === 'bool' ? true : '') : r[f.name]; });
+    setValues(v);
+    if (mod === 'program') {
+      const { data } = await supabase.from('program_participation').select('*').eq('program_id', r.id);
+      const ls = (data || []).map((x) => ({ ptj: x.ptj, gender: x.gender, category: x.category, participants: String(x.participants) }));
+      setLines(ls.length ? ls : [emptyLine()]);
+    }
+    setEditId(r.id);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { }
+  };
+  const cancelEdit = () => { setEditId(null); setValues(fresh()); setLines([emptyLine()]); setErrors({}); setLineErrors([]); setMsg(null); };
 
   const remove = async (rid) => {
     try { await deleteRecord(mod, rid); setConfirmId(null); setMsg({ ok: true, text: t('deleted') }); refresh(); }
@@ -162,6 +200,7 @@ export default function Entry({ lookups }) {
         ))}
       </div>
 
+      {editId ? <div className="notice" role="status">{t('editing')} <span className="mono">#{String(editId).slice(0, 8)}</span></div> : null}
       <form className="card form" onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate>
         <div className="form-grid">
           {form.fields.map((f) => <FieldInput key={mod + f.name} f={f} value={values[f.name]} error={errors[f.name]} onChange={(v) => set(f.name, v)} lookups={lookups} />)}
@@ -197,8 +236,8 @@ export default function Entry({ lookups }) {
 
         {msg ? <div className={'notice' + (msg.ok ? ' ok' : ' error')} role={msg.ok ? 'status' : 'alert'}>{msg.text}</div> : null}
         <div className="form-actions">
-          <button type="submit" className="btn" disabled={busy}>{busy ? t('saving') : t('save')}</button>
-          <button type="button" className="btn secondary" disabled={busy} onClick={() => save(true)}>{t('saveAnother')}</button>
+          <button type="submit" className="btn" disabled={busy}>{busy ? t('saving') : editId ? t('update') : t('save')}</button>
+          {editId ? <button type="button" className="btn secondary" disabled={busy} onClick={cancelEdit}>{t('cancelEdit')}</button> : <button type="button" className="btn secondary" disabled={busy} onClick={() => save(true)}>{t('saveAnother')}</button>}
         </div>
       </form>
 
@@ -207,12 +246,14 @@ export default function Entry({ lookups }) {
         {recent.length === 0 ? <p className="muted">{t('noRecords')}</p> : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr>{cols.map((c) => <th key={c} scope="col">{labelOf(c)}</th>)}<th scope="col"><span className="sr-only">{t('delete')}</span></th></tr></thead>
+              <thead><tr><th scope="col">{t('recordId')}</th>{cols.map((c) => <th key={c} scope="col">{labelOf(c)}</th>)}<th scope="col"><span className="sr-only">{t('edit')} / {t('delete')}</span></th></tr></thead>
               <tbody>
                 {recent.map((r) => (
                   <tr key={r.id}>
+                    <td data-label={t('recordId')} className="mono" title={String(r.id)}>#{String(r.id).slice(0, 8)}</td>
                     {cols.map((c) => <td key={c} data-label={labelOf(c)}>{show(c, r[c])}</td>)}
                     <td className="actions">
+                      <button type="button" className="link" onClick={() => startEdit(r)}>{t('edit')}</button>
                       {confirmId === r.id ? (
                         <>
                           <button type="button" className="link danger" onClick={() => remove(r.id)}>{t('confirmDelete')}</button>

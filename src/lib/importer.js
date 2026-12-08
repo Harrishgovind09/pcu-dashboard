@@ -30,19 +30,21 @@ export const SPEC = {
       C('case_type', 'kes', ['case', 'case type', 'jenis kes'], 'lookup', { kind: 'kes_tatatertib' }),
       C('officer', 'pegawai_bertanggungjawab', ['pegawai', 'pegawai yang bertanggungjawab', 'officer', 'officer in charge'], 'name'),
     ],
-    example: ['2026-03-15', '2026-03-10', 'Nama Contoh', 'AI230001', 'FKEE', 'Lelaki', 'Ponteng kelas', 'Pegawai A']
+    example: ['2026-03-15', '2026-03-10', 'Nama Contoh', 'AI230001', 'Fakulti Kejuruteraan Elektrik dan Elektronik', 'Lelaki', 'Ponteng kelas', 'Pegawai A']
   },
   ujian: {
     table: 'psych_tests',
     cols: [
       C('test_date', 'tarikh', ['date', 'tarikh ujian', 'test date'], 'date'),
+      C('person_name', 'nama', ['name', 'nama pelajar', 'nama staf', 'nama pelajar/staf'], 'name'),
+      C('person_id', 'no_matrik_staf', ['no matrik', 'no. matrik', 'no matrik/staf', 'matric no', 'matric number', 'staff no', 'no staf', 'id'], 'text40'),
       C('ptj', 'ptj', [], 'lookup', { kind: 'ptj' }),
       C('gender', 'jantina', ['gender'], 'gender'),
       C('source', 'rujukan_sukarela', ['source', 'rujukan/sukarela', 'referral'], 'source'),
       C('test_name', 'nama_ujian', ['test', 'test name', 'nama ujian psikologi'], 'lookup', { kind: 'ujian' }),
       C('person_code', 'kod_peserta', ['person code', 'participant code', 'kod'], 'text', { optional: true })
     ],
-    example: ['2026-03-15', 'FKAAB', 'Perempuan', 'sukarela', 'DASS-21', 'P0001']
+    example: ['2026-03-15', 'Nama Contoh', 'AI230001', 'Fakulti Kejuruteraan Awam dan Alam Bina', 'Perempuan', 'sukarela', 'DASS-21', 'P0001']
   },
   dass: {
     table: 'dass_results',
@@ -63,10 +65,10 @@ export const SPEC = {
   },
   intervensi: {
     table: 'interventions',
+    fixed: { respondent: 'staf' },
     cols: [
       C('intervention_date', 'tarikh', ['date', 'tarikh intervensi'], 'date'),
       C('letter_received_date', 'tarikh_surat_diterima', ['tarikh surat', 'letter received date', 'letter date'], 'date', { optional: true }),
-      C('respondent', 'kategori', ['respondent', 'responden'], 'respondent'),
       C('person_name', 'nama', ['name', 'nama pelajar', 'nama staf', 'nama pelajar/staf'], 'name'),
       C('person_id', 'no_matrik_staf', ['no matrik', 'no. matrik', 'no matrik/staf', 'matric no', 'matric number', 'staff no', 'no staf', 'id'], 'text40'),
       C('ptj', 'ptj', [], 'lookup', { kind: 'ptj' }),
@@ -75,7 +77,7 @@ export const SPEC = {
       C('intervention_type', 'jenis_intervensi', ['intervention type', 'type', 'jenis'], 'lookup', { kind: 'intervensi' }),
       C('officer', 'pegawai_bertanggungjawab', ['pegawai', 'pegawai yang bertanggungjawab', 'officer', 'officer in charge'], 'name'),
     ],
-    example: ['2026-03-15', '2026-03-10', 'pelajar', 'Nama Contoh', 'AI230001', 'FKMP', 'Lelaki', 'Pagoh', 'Kaunseling individu', 'Pegawai A']
+    example: ['2026-03-15', '2026-03-10', 'Nama Contoh', 'S0001', 'Fakulti Kejuruteraan Mekanikal dan Pembuatan', 'Lelaki', 'Pagoh', 'Kaunseling individu', 'Pegawai A']
   },
   program: {
     table: 'programs',
@@ -224,7 +226,7 @@ export async function runImport(moduleId, valid, filename) {
       }
     } else {
       for (const part of chunk(valid, 500)) {
-        const { error } = await supabase.from(spec.table).insert(part.map((r) => ({ ...r, batch_id: batchId })));
+        const { error } = await supabase.from(spec.table).insert(part.map((r) => ({ ...(spec.fixed || {}), ...r, batch_id: batchId })));
         if (error) throw new Error(error.message);
       }
     }

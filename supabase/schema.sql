@@ -236,3 +236,9 @@ alter table public.interventions
   add column letter_received_date date;
 
 alter table public.interventions alter column stress_status drop not null;
+
+alter table public.psych_tests
+  add column person_name text check (char_length(person_name) <= 200),
+  add column person_id text check (char_length(person_id) <= 40);
+
+update public.interventions set respondent = 'staf' where respondent <> 'staf';

@@ -147,8 +147,8 @@ export function computeModule(id, data, sel, year) {
     const isD = id === 'dass';
     const stableOf = (r) => r.sl <= 1;
     const severeOf = (r) => r.sl >= 3;
-    const groups = ['pelajar', 'staf'].map((who) => {
-      const g = cur.filter((r) => r.respondent === who), gp = prev.filter((r) => r.respondent === who);
+    const groups = (isD ? ['pelajar', 'staf'] : ['staf']).map((who) => {
+      const g = isD ? cur.filter((r) => r.respondent === who) : cur, gp = isD ? prev.filter((r) => r.respondent === who) : prev;
       const isS = who === 'pelajar';
       const countCard = { label: isD ? (isS ? 'k_studentsTaking' : 'k_staffTaking') : (isS ? 'k_studentsInterv' : 'k_staffInterv'), value: fmt(g.length), sub: { key: isS ? 's_students' : 's_staff' }, delta: pctD(g.length, gp.length), good: 'flat' };
       if (!isD) return { titleKey: isS ? 'groupStudents' : 'groupStaff', cards: [countCard] };

@@ -1,7 +1,7 @@
 import { dassLevel } from './constants.js';
 
-const KEY = 'pcu-mock-db-v2';
-const SESSION_KEY = 'pcu-mock-session-v2';
+const KEY = 'pcu-mock-db-v3';
+const SESSION_KEY = 'pcu-mock-session-v3';
 
 function mulberry32(a) {
   return function () {
@@ -44,6 +44,7 @@ function seed() {
   L('ujian', ['DASS-21', 'Inventori Minat Kerjaya', 'Inventori Personaliti', 'Ujian Gaya Pembelajaran', 'Lain-lain']);
   L('intervensi', ['Kaunseling individu', 'Kaunseling kelompok', 'Bengkel pengurusan stres', 'Rujukan klinikal', 'Susulan berkala']);
   L('jabatan', JAB);
+  L('pegawai', ['Pegawai A', 'Pegawai B', 'Pegawai C']);
   L('kategori_penyertaan', ['Pelajar', 'Staf', 'Komuniti luar']);
 
   const batch = (module, count) => {
@@ -74,7 +75,7 @@ function seed() {
     const tests = expand(months([90, 120, 105, 145, 165, 150, 110, 180, 190, 95, 140], y));
     const people = Math.round(tests.length * 0.72);
     tests.forEach((m, i) =>
-      t.psych_tests.push({ id: id(), test_date: date(y, m), ptj: pick(PTJ, PTJW), gender: pick(G, [1290, 844]), source: pick(['rujukan', 'sukarela'], [1056, 1078]),
+      t.psych_tests.push({ id: id(), ...person(), test_date: date(y, m), ptj: pick(PTJ, PTJW), gender: pick(G, [1290, 844]), source: pick(['rujukan', 'sukarela'], [1056, 1078]),
         test_name: pick(['DASS-21', 'Inventori Minat Kerjaya', 'Inventori Personaliti', 'Ujian Gaya Pembelajaran', 'Lain-lain'], [1120, 640, 512, 388, 320]),
         person_code: i < people ? `${y}-${i}` : `${y}-${Math.floor(rnd() * people)}`, ...common(b) }));
     b = batch('program', 0);
@@ -101,8 +102,7 @@ function seed() {
     });
     b = batch('intervensi', 0);
     expand(months([9, 14, 12, 19, 24, 21, 15, 28, 30, 23, 24], y)).forEach((m) => {
-      const staff = rnd() < 31 / 219;
-      t.interventions.push({ id: id(), intervention_date: date(y, m), respondent: staff ? 'staf' : 'pelajar', ptj: pick(PTJ, PTJW), gender: pick(G, [131, 88]), campus: pick(['Parit Raja', 'Pagoh'], [187, 32]),
+      t.interventions.push({ id: id(), intervention_date: date(y, m), respondent: 'staf', ptj: pick(PTJ, PTJW), gender: pick(G, [131, 88]), campus: pick(['Parit Raja', 'Pagoh'], [187, 32]),
         intervention_type: pick(['Kaunseling individu', 'Kaunseling kelompok', 'Bengkel pengurusan stres', 'Rujukan klinikal', 'Susulan berkala'], [71, 48, 36, 34, 30]),
         ...person(), letter_received_date: date(y, m), ...common(b) });
     });

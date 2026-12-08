@@ -17,7 +17,7 @@ export const SOURCES = ['sukarela', 'rujukan'];
 export const RESPONDENTS = ['pelajar', 'staf'];
 
 export const LOOKUP_KINDS = [
-  'ptj', 'kampus', 'kes_kaunseling', 'kes_tatatertib', 'ujian', 'intervensi', 'jabatan', 'kategori_penyertaan'
+  'ptj', 'kampus', 'kes_kaunseling', 'kes_tatatertib', 'ujian', 'intervensi', 'jabatan', 'kategori_penyertaan', 'pegawai'
 ];
 
 export const VALUE_EN = {
