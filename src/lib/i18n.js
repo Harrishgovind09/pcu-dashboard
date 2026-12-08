@@ -1,13 +1,13 @@
 import { VALUE_EN } from './constants.js';
 
 const MS = {
-  appName: 'PCU One Stop Centre',
+  appName: 'PCU Dashboard',
   modules: 'Modul', menu: 'Menu', overview: 'Ringkasan',
   kaunseling: 'Kaunseling', program: 'Program', ujian: 'Ujian Psikologi', tatatertib: 'Tatatertib', dass: 'DASS', intervensi: 'Intervensi',
   entry: 'Rekod data', import: 'Import / Eksport', admin: 'Pentadbiran', system: 'Sistem',
   dashboard: 'Dashboard', signOut: 'Log keluar', language: 'Bahasa',
   overallSummary: 'Ringkasan keseluruhan',
-  overallDesc: 'Enam modul PCU One Stop Centre dalam satu paparan. Pilih modul untuk melihat butiran.',
+  overallDesc: 'Enam modul PCU Dashboard dalam satu paparan. Pilih modul untuk melihat butiran.',
   desc_kaunseling: 'Kehadiran sesi, peratus hadir dan kes rujukan.',
   desc_program: 'Penyertaan, bilangan program dan perbelanjaan bajet.',
   desc_ujian: 'Jumlah pengambil ujian dan ujian yang ditadbir.',
@@ -89,13 +89,13 @@ const MS = {
 };
 
 const EN = {
-  appName: 'PCU One Stop Centre',
+  appName: 'PCU Dashboard',
   modules: 'Modules', menu: 'Menu', overview: 'Overview',
   kaunseling: 'Counselling', program: 'Programmes', ujian: 'Psychological Tests', tatatertib: 'Discipline', dass: 'DASS', intervensi: 'Interventions',
   entry: 'Data entry', import: 'Import / Export', admin: 'Administration', system: 'System',
   dashboard: 'Dashboard', signOut: 'Sign out', language: 'Language',
   overallSummary: 'Overall summary',
-  overallDesc: 'All six PCU One Stop Centre modules in one view. Choose a module to see the details.',
+  overallDesc: 'All six PCU Dashboard modules in one view. Choose a module to see the details.',
   desc_kaunseling: 'Session attendance, attendance rate and referral cases.',
   desc_program: 'Participation, number of programmes and budget spent.',
   desc_ujian: 'Total test takers and tests administered.',

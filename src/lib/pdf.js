@@ -11,7 +11,7 @@ export async function downloadPdf({ filename, title, subtitle, filtersText, comp
 
   doc.setFillColor(...NAVY); doc.rect(0, 0, W, 64, 'F');
   doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-  doc.text('PCU One Stop Centre', M, 30);
+  doc.text('PCU Dashboard', M, 30);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
   doc.text(clean(subtitle), M, 48);
 
@@ -60,7 +60,7 @@ export async function downloadPdf({ filename, title, subtitle, filtersText, comp
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
     doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
-    doc.text(clean(`PCU One Stop Centre  |  ${i}/${n}`), W / 2, 820, { align: 'center' });
+    doc.text(clean(`PCU Dashboard  |  ${i}/${n}`), W / 2, 820, { align: 'center' });
   }
   await saveFile(filename, doc.output('blob'));
 }

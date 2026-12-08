@@ -1,4 +1,4 @@
--- PCU One Stop Centre dashboard: run once in Supabase SQL editor
+-- PCU Dashboard dashboard: run once in Supabase SQL editor
 
 create schema if not exists private;
 revoke all on schema private from public, anon;

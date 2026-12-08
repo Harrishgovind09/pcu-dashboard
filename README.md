@@ -1,4 +1,4 @@
-# PCU One Stop Centre – Dashboard (BM / EN)
+# PCU Dashboard (BM / EN)
 
 Working system: React + Vite frontend, Supabase (Postgres + Auth + RLS) backend.
 Staff login, live dashboard with filters (totals only; DASS, Tatatertib and Intervensi records also keep name, matric/staff no. and officer, visible to approved staff only),
